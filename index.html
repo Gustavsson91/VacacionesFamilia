@@ -939,28 +939,37 @@
       if (!trip.mealPlan[day]) trip.mealPlan[day] = {};
       trip.mealPlan[day][key] = val;
 
-      let addedToChecklist = false;
+      const addedItems = [];
       const cleanVal = val.trim();
       if (cleanVal) {
-        const exists = trip.checklist.some(
-          item => item.name.trim().toLowerCase() === cleanVal.toLowerCase()
-        );
-        if (!exists) {
-          trip.checklist.unshift({
-            id: uid('ci'),
-            masterId: null,
-            name: cleanVal,
-            category: 'Comida y Bebidas',
-            owner: 'General / Familia',
-            checked: false
-          });
-          addedToChecklist = true;
+        const parts = cleanVal
+          .split(',')
+          .map(p => p.trim())
+          .filter(Boolean);
+
+        // Recorremos en orden inverso para que al usar unshift queden en el mismo orden en que se escribieron
+        for (let i = parts.length - 1; i >= 0; i--) {
+          const itemText = parts[i];
+          const exists = trip.checklist.some(
+            item => item.name.trim().toLowerCase() === itemText.toLowerCase()
+          );
+          if (!exists) {
+            trip.checklist.unshift({
+              id: uid('ci'),
+              masterId: null,
+              name: itemText,
+              category: 'Comida y Bebidas',
+              owner: 'General / Familia',
+              checked: false
+            });
+            addedItems.unshift(itemText);
+          }
         }
       }
 
       persistState();
-      if (addedToChecklist) {
-        showToast(`Guardado y agregado al checklist: ${cleanVal}`);
+      if (addedItems.length > 0) {
+        showToast(`Agregado al checklist: ${addedItems.join(', ')}`);
       } else {
         showToast(cleanVal ? 'Comida guardada' : 'Comida borrada');
       }
