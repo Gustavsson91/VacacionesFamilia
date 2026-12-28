@@ -39,7 +39,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+<body class="bg-[#f5efe6] text-[#2c2520] dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
   <!-- PORTADA / SPLASH SCREEN (CELULAR + ESCRITORIO) -->
   <div id="splashScreen"
@@ -64,21 +64,21 @@
   </div>
 
   <!-- HEADER -->
-  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+  <header class="sticky top-0 z-30 bg-[#fbf7f0]/95 dark:bg-slate-900/90 backdrop-blur border-b border-[#e5dac8] dark:border-slate-800">
     <div class="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <button id="btnBack" onclick="closeTrip()" class="hidden p-1.5 -ml-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Volver">
+        <button id="btnBack" onclick="closeTrip()" class="hidden p-1.5 -ml-1.5 rounded-lg hover:bg-[#ebe2d3] dark:hover:bg-slate-800" aria-label="Volver">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </button>
-        <img src="icon.jpg" alt="G&S" class="w-8 h-8 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-slate-700" />
+        <img src="icon.jpg" alt="G&S" class="w-8 h-8 rounded-lg object-cover shrink-0 border border-[#dfd3bf] dark:border-slate-700" />
         <div class="min-w-0">
           <h1 id="headerTitle" class="font-bold text-base leading-tight truncate">G&S Camping & Vacaciones</h1>
-          <p id="syncStatus" class="text-[10px] text-slate-500 dark:text-slate-400 leading-none">Local</p>
+          <p id="syncStatus" class="text-[10px] text-[#7a6b5d] dark:text-slate-400 leading-none">Local</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="toggleDarkMode()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Cambiar tema" aria-label="Cambiar modo oscuro">
+        <button onclick="toggleDarkMode()" class="p-2 rounded-lg bg-[#ebe2d3] dark:bg-slate-800 text-[#4a3f35] dark:text-slate-200 hover:bg-[#e0d4c0] dark:hover:bg-slate-700 transition" title="Cambiar tema" aria-label="Cambiar modo oscuro">
           <svg id="iconMoon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
           <svg id="iconSun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
         </button>
@@ -86,16 +86,16 @@
     </div>
 
     <!-- MAIN NAV -->
-    <nav id="mainNav" class="max-w-2xl mx-auto px-4 flex gap-4 border-t border-slate-100 dark:border-slate-800/80">
+    <nav id="mainNav" class="max-w-2xl mx-auto px-4 flex gap-4 border-t border-[#e8dfd0] dark:border-slate-800/80">
       <button onclick="switchMainTab('viajes')" id="tabViajes" class="py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-600 dark:text-emerald-400">Mis Viajes</button>
-      <button onclick="switchMainTab('inventario')" id="tabInventario" class="py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">Inventario Maestro</button>
+      <button onclick="switchMainTab('inventario')" id="tabInventario" class="py-2.5 text-sm font-semibold border-b-2 border-transparent text-[#7a6b5d] dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">Inventario Maestro</button>
     </nav>
 
     <!-- TRIP NAV -->
-    <nav id="tripNav" class="hidden max-w-2xl mx-auto px-4 flex gap-4 border-t border-slate-100 dark:border-slate-800/80">
+    <nav id="tripNav" class="hidden max-w-2xl mx-auto px-4 flex gap-4 border-t border-[#e8dfd0] dark:border-slate-800/80">
       <button onclick="switchTripTab('checklist')" id="ttChecklist" class="py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-600 dark:text-emerald-400">Checklist</button>
-      <button onclick="switchTripTab('comidas')" id="ttComidas" class="py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400">Comidas</button>
-      <button onclick="switchTripTab('ruta')" id="ttRuta" class="py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400">Ruta</button>
+      <button onclick="switchTripTab('comidas')" id="ttComidas" class="py-2.5 text-sm font-semibold border-b-2 border-transparent text-[#7a6b5d] dark:text-slate-400">Comidas</button>
+      <button onclick="switchTripTab('ruta')" id="ttRuta" class="py-2.5 text-sm font-semibold border-b-2 border-transparent text-[#7a6b5d] dark:text-slate-400">Ruta</button>
     </nav>
   </header>
 
@@ -105,7 +105,7 @@
     <!-- VISTA: MIS VIAJES -->
     <section id="viewViajes" class="space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Salidas planificadas</h2>
+        <h2 class="text-sm font-semibold text-[#7a6b5d] dark:text-slate-400 uppercase tracking-wide">Salidas planificadas</h2>
         <button onclick="openTripModal()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium shadow-sm">+ Nuevo viaje</button>
       </div>
       <div id="tripsList" class="space-y-3"></div>
@@ -114,19 +114,19 @@
     <!-- VISTA: INVENTARIO MAESTRO -->
     <section id="viewInventario" class="hidden space-y-3">
       <div class="flex flex-wrap gap-2 items-center justify-between">
-        <input id="invSearch" oninput="renderInventory()" type="search" placeholder="Buscar ítem..." class="flex-1 min-w-[160px] px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <input id="invSearch" oninput="renderInventory()" type="search" placeholder="Buscar ítem..." class="flex-1 min-w-[160px] px-3 py-2 text-sm rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#fdfaf4] dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         <button onclick="openItemModal('master')" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">+ Agregar</button>
       </div>
 
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-        <select id="invCatFilter" onchange="renderInventory()" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"></select>
-        <select id="invClimateFilter" onchange="renderInventory()" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+        <select id="invCatFilter" onchange="renderInventory()" class="px-2.5 py-1.5 text-xs rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#fdfaf4] dark:bg-slate-900"></select>
+        <select id="invClimateFilter" onchange="renderInventory()" class="px-2.5 py-1.5 text-xs rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#fdfaf4] dark:bg-slate-900">
           <option value="all">Clima: Todos</option>
           <option value="Todo el año">Todo el año</option>
           <option value="Frío">Frío</option>
           <option value="Calor">Calor</option>
         </select>
-        <select id="invOwnerFilter" onchange="renderInventory()" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+        <select id="invOwnerFilter" onchange="renderInventory()" class="px-2.5 py-1.5 text-xs rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#fdfaf4] dark:bg-slate-900">
           <option value="all">Para: Todos</option>
           <option value="General / Familia">General / Familia</option>
           <option value="Adultos">Adultos</option>
@@ -142,16 +142,16 @@
 
       <!-- SUB-TAB: CHECKLIST -->
       <div id="subChecklist" class="space-y-3">
-        <div id="tripSummaryCard" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden"></div>
+        <div id="tripSummaryCard" class="rounded-xl bg-[#fdfaf4] dark:bg-slate-900 border border-[#e4d9c7] dark:border-slate-800 overflow-hidden"></div>
 
         <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-          <select id="tripOwnerFilter" onchange="renderTripChecklist()" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+          <select id="tripOwnerFilter" onchange="renderTripChecklist()" class="px-2.5 py-1.5 text-xs rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#fdfaf4] dark:bg-slate-900">
             <option value="all">Todos</option>
             <option value="General / Familia">General / Familia</option>
             <option value="Adultos">Adultos</option>
             <option value="Chicos">Chicos</option>
           </select>
-          <select id="tripStatusFilter" onchange="renderTripChecklist()" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+          <select id="tripStatusFilter" onchange="renderTripChecklist()" class="px-2.5 py-1.5 text-xs rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#fdfaf4] dark:bg-slate-900">
             <option value="all">Estado: Todos</option>
             <option value="pending">Faltan</option>
             <option value="done">Listos</option>
@@ -163,15 +163,15 @@
 
       <!-- SUB-TAB: COMIDAS -->
       <div id="subComidas" class="hidden space-y-3">
-        <div id="mealStatsCard" class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"></div>
+        <div id="mealStatsCard" class="p-3.5 rounded-xl bg-[#fdfaf4] dark:bg-slate-900 border border-[#e4d9c7] dark:border-slate-800"></div>
         <div id="mealPlannerContainer" class="space-y-3"></div>
       </div>
 
       <!-- SUB-TAB: RUTA -->
       <div id="subRuta" class="hidden space-y-3">
-        <div id="routeKmCard" class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3"></div>
+        <div id="routeKmCard" class="p-3.5 rounded-xl bg-[#fdfaf4] dark:bg-slate-900 border border-[#e4d9c7] dark:border-slate-800 space-y-3"></div>
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-semibold text-slate-600 dark:text-slate-300">Paradas del viaje</h3>
+          <h3 class="text-sm font-semibold text-[#5c4f42] dark:text-slate-300">Paradas del viaje</h3>
           <button onclick="openStopModal()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium">+ Parada</button>
         </div>
         <div id="routeStopsList" class="space-y-2"></div>
@@ -184,7 +184,7 @@
 
   <!-- MODAL: NUEVO VIAJE -->
   <div id="tripModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 max-h-[90vh] overflow-y-auto">
+    <div class="bg-[#fdfaf4] dark:bg-slate-900 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-[#e4d9c7] dark:border-slate-800 p-4 space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base">Nuevo Viaje</h3>
         <button onclick="closeModal('tripModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl leading-none">&times;</button>
@@ -192,13 +192,13 @@
 
       <div class="space-y-2.5 text-sm">
         <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Destino / Nombre</label>
-          <input id="tmName" type="text" placeholder="Ej: Potrerillos - Camping" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+          <label class="block text-xs font-medium text-[#7a6b5d] dark:text-slate-400 mb-1">Destino / Nombre</label>
+          <input id="tmName" type="text" placeholder="Ej: Potrerillos - Camping" class="w-full px-3 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800" />
         </div>
 
         <!-- FOTO DEL VIAJE -->
         <div class="space-y-1.5">
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400">Foto representativa (opcional)</label>
+          <label class="block text-xs font-medium text-[#7a6b5d] dark:text-slate-400">Foto representativa (opcional)</label>
           <div class="flex items-center gap-3">
             <label class="cursor-pointer px-3 py-2 rounded-lg border border-dashed border-emerald-500 text-emerald-700 dark:text-emerald-400 text-xs font-medium hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition">
               Elegir foto
@@ -206,7 +206,7 @@
             </label>
             <button id="tmPhotoClear" type="button" onclick="clearTripPhoto()" class="hidden text-xs text-rose-500 hover:underline">Quitar</button>
           </div>
-          <div id="tmPhotoPreviewWrap" class="hidden mt-1.5 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 h-28 bg-slate-100 dark:bg-slate-800">
+          <div id="tmPhotoPreviewWrap" class="hidden mt-1.5 rounded-lg overflow-hidden border border-[#dfd3bf] dark:border-slate-700 h-28 bg-[#ebe2d3] dark:bg-slate-800">
             <img id="tmPhotoPreview" src="" alt="Vista previa" class="w-full h-full object-cover" />
           </div>
         </div>
@@ -214,38 +214,38 @@
         <!-- FECHA DE INICIO, DÍAS, NOCHES -->
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Fecha de inicio</label>
-            <input id="tmDate" type="date" onchange="updateCalculatedEndDate()" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs" />
+            <label class="block text-xs font-medium text-[#7a6b5d] dark:text-slate-400 mb-1">Fecha de inicio</label>
+            <input id="tmDate" type="date" onchange="updateCalculatedEndDate()" class="w-full px-2.5 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800 text-xs" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Fecha de fin (auto)</label>
-            <input id="tmEndDate" type="date" readonly class="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Días</label>
-            <input id="tmDays" type="number" min="1" value="3" oninput="syncFromDays()" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Noches</label>
-            <input id="tmNights" type="number" min="0" value="2" oninput="syncFromNights()" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+            <label class="block text-xs font-medium text-[#7a6b5d] dark:text-slate-400 mb-1">Fecha de fin (auto)</label>
+            <input id="tmEndDate" type="date" readonly class="w-full px-2.5 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#ebe2d3] dark:bg-slate-800/60 text-xs text-[#5c4f42] dark:text-slate-300" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Alojamiento</label>
-            <select id="tmMode" onchange="toggleIncludedMealsBox()" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+            <label class="block text-xs font-medium text-[#7a6b5d] dark:text-slate-400 mb-1">Días</label>
+            <input id="tmDays" type="number" min="1" value="3" oninput="syncFromDays()" class="w-full px-3 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#7a6b5d] dark:text-slate-400 mb-1">Noches</label>
+            <input id="tmNights" type="number" min="0" value="2" oninput="syncFromNights()" class="w-full px-3 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-medium text-[#7a6b5d] dark:text-slate-400 mb-1">Alojamiento</label>
+            <select id="tmMode" onchange="toggleIncludedMealsBox()" class="w-full px-3 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800">
               <option value="Camping">Camping</option>
               <option value="Cabaña / Depto">Cabaña / Depto</option>
               <option value="Hotel">Hotel</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Clima estimado</label>
-            <select id="tmClimate" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+            <label class="block text-xs font-medium text-[#7a6b5d] dark:text-slate-400 mb-1">Clima estimado</label>
+            <select id="tmClimate" class="w-full px-3 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800">
               <option value="Mixto">Mixto / Todo</option>
               <option value="Frío">Frío</option>
               <option value="Calor">Calor</option>
@@ -253,8 +253,8 @@
           </div>
         </div>
 
-        <div id="includedMealsBox" class="hidden p-3 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
-          <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">Comidas incluidas en el alojamiento:</p>
+        <div id="includedMealsBox" class="hidden p-3 rounded-lg bg-[#f3ece0] dark:bg-slate-800/70 border border-[#dfd3bf] dark:border-slate-700 space-y-1.5">
+          <p class="text-xs font-semibold text-[#5c4f42] dark:text-slate-300">Comidas incluidas en el alojamiento:</p>
           <div class="grid grid-cols-2 gap-2 text-xs">
             <label class="flex items-center gap-2"><input type="checkbox" id="tmIncDesayuno" class="accent-emerald-600" /> Desayuno</label>
             <label class="flex items-center gap-2"><input type="checkbox" id="tmIncAlmuerzo" class="accent-emerald-600" /> Almuerzo</label>
@@ -264,13 +264,13 @@
         </div>
 
         <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Km estimados (solo ida o total)</label>
-          <input id="tmEstKm" type="number" min="0" placeholder="Ej: 150" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+          <label class="block text-xs font-medium text-[#7a6b5d] dark:text-slate-400 mb-1">Km estimados (solo ida o total)</label>
+          <input id="tmEstKm" type="number" min="0" placeholder="Ej: 150" class="w-full px-3 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800" />
         </div>
       </div>
 
       <div class="flex gap-2 pt-2">
-        <button onclick="closeModal('tripModal')" class="flex-1 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-sm font-medium">Cancelar</button>
+        <button onclick="closeModal('tripModal')" class="flex-1 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 text-sm font-medium">Cancelar</button>
         <button onclick="saveNewTrip()" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Crear viaje</button>
       </div>
     </div>
@@ -278,7 +278,7 @@
 
   <!-- MODAL: AGREGAR / EDITAR ÍTEM -->
   <div id="itemModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 max-h-[90vh] overflow-y-auto">
+    <div class="bg-[#fdfaf4] dark:bg-slate-900 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-[#e4d9c7] dark:border-slate-800 p-4 space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 id="itemModalTitle" class="font-bold text-base">Agregar ítem</h3>
         <button onclick="closeModal('itemModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl leading-none">&times;</button>
@@ -286,17 +286,17 @@
 
       <div class="space-y-2.5 text-sm">
         <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Nombre (y cantidad si querés)</label>
-          <input id="imName" type="text" placeholder="Ej: Escobillón y palita" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+          <label class="block text-xs font-medium text-[#7a6b5d] dark:text-slate-400 mb-1">Nombre (y cantidad si querés)</label>
+          <input id="imName" type="text" placeholder="Ej: Escobillón y palita" class="w-full px-3 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800" />
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Categoría</label>
-            <select id="imCat" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"></select>
+            <label class="block text-xs font-medium text-[#7a6b5d] dark:text-slate-400 mb-1">Categoría</label>
+            <select id="imCat" class="w-full px-2.5 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800 text-xs"></select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">¿Para quién?</label>
-            <select id="imOwner" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+            <label class="block text-xs font-medium text-[#7a6b5d] dark:text-slate-400 mb-1">¿Para quién?</label>
+            <select id="imOwner" class="w-full px-2.5 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800 text-xs">
               <option value="General / Familia">General / Familia</option>
               <option value="Adultos">Adultos</option>
               <option value="Chicos">Chicos</option>
@@ -305,24 +305,24 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Clima</label>
-            <select id="imClimate" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+            <label class="block text-xs font-medium text-[#7a6b5d] dark:text-slate-400 mb-1">Clima</label>
+            <select id="imClimate" class="w-full px-2.5 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800 text-xs">
               <option value="Todo el año">Todo el año</option>
               <option value="Frío">Frío</option>
               <option value="Calor">Calor</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Estado</label>
-            <select id="imHave" class="w-full px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">
+            <label class="block text-xs font-medium text-[#7a6b5d] dark:text-slate-400 mb-1">Estado</label>
+            <select id="imHave" class="w-full px-2.5 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800 text-xs">
               <option value="true">Lo tengo</option>
               <option value="false">Me falta comprar</option>
             </select>
           </div>
         </div>
 
-        <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
-          <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">¿Para qué modos de viaje aplica?</p>
+        <div class="p-2.5 rounded-lg bg-[#f3ece0] dark:bg-slate-800/70 border border-[#dfd3bf] dark:border-slate-700 space-y-1.5">
+          <p class="text-xs font-semibold text-[#5c4f42] dark:text-slate-300">¿Para qué modos de viaje aplica?</p>
           <div class="flex flex-wrap gap-3 text-xs">
             <label class="flex items-center gap-1.5"><input type="checkbox" id="imModeCamping" checked class="accent-emerald-600" /> Camping</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" id="imModeDepto" checked class="accent-emerald-600" /> Cabaña / Depto</label>
@@ -337,7 +337,7 @@
       </div>
 
       <div class="flex gap-2 pt-2">
-        <button onclick="closeModal('itemModal')" class="flex-1 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-sm font-medium">Cancelar</button>
+        <button onclick="closeModal('itemModal')" class="flex-1 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 text-sm font-medium">Cancelar</button>
         <button onclick="saveNewItem()" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Guardar</button>
       </div>
     </div>
@@ -345,15 +345,15 @@
 
   <!-- MODAL: AGREGAR PARADA -->
   <div id="stopModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+    <div class="bg-[#fdfaf4] dark:bg-slate-900 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-[#e4d9c7] dark:border-slate-800 p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base">Nueva parada</h3>
         <button onclick="closeModal('stopModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl leading-none">&times;</button>
       </div>
       <div class="space-y-2.5 text-sm">
         <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Tipo</label>
-          <select id="smType" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+          <label class="block text-xs font-medium text-[#7a6b5d] dark:text-slate-400 mb-1">Tipo</label>
+          <select id="smType" class="w-full px-3 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800">
             <option value="Nafta">⛽ Nafta</option>
             <option value="Baño">🚻 Baño</option>
             <option value="Comida">🥪 Comida</option>
@@ -362,16 +362,16 @@
           </select>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Lugar / Nota</label>
-          <input id="smNote" type="text" placeholder="Ej: YPF Cacheuta" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+          <label class="block text-xs font-medium text-[#7a6b5d] dark:text-slate-400 mb-1">Lugar / Nota</label>
+          <input id="smNote" type="text" placeholder="Ej: YPF Cacheuta" class="w-full px-3 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Gasto (opcional)</label>
-          <input id="smCost" type="number" min="0" placeholder="$" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+          <label class="block text-xs font-medium text-[#7a6b5d] dark:text-slate-400 mb-1">Gasto (opcional)</label>
+          <input id="smCost" type="number" min="0" placeholder="$" class="w-full px-3 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800" />
         </div>
       </div>
       <div class="flex gap-2 pt-2">
-        <button onclick="closeModal('stopModal')" class="flex-1 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-sm font-medium">Cancelar</button>
+        <button onclick="closeModal('stopModal')" class="flex-1 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 text-sm font-medium">Cancelar</button>
         <button onclick="saveNewStop()" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Registrar</button>
       </div>
     </div>
@@ -379,11 +379,11 @@
 
   <!-- MODAL: CONFIRMACIÓN PROPIO -->
   <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 w-full max-w-xs rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 shadow-xl">
+    <div class="bg-[#fdfaf4] dark:bg-slate-900 w-full max-w-xs rounded-2xl border border-[#e4d9c7] dark:border-slate-800 p-4 space-y-3 shadow-xl">
       <h3 id="confirmTitle" class="font-bold text-base">Confirmar</h3>
-      <p id="confirmMsg" class="text-sm text-slate-600 dark:text-slate-300"></p>
+      <p id="confirmMsg" class="text-sm text-[#5c4f42] dark:text-slate-300"></p>
       <div class="flex gap-2 pt-1">
-        <button onclick="closeConfirm()" class="flex-1 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-sm font-medium">Cancelar</button>
+        <button onclick="closeConfirm()" class="flex-1 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 text-sm font-medium">Cancelar</button>
         <button id="confirmOkBtn" class="flex-1 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Eliminar</button>
       </div>
     </div>
@@ -515,10 +515,10 @@
       document.getElementById('viewInventario').classList.toggle('hidden', tab !== 'inventario');
       document.getElementById('tabViajes').className = tab === 'viajes'
         ? 'py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-600 dark:text-emerald-400'
-        : 'py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400';
+        : 'py-2.5 text-sm font-semibold border-b-2 border-transparent text-[#7a6b5d] dark:text-slate-400';
       document.getElementById('tabInventario').className = tab === 'inventario'
         ? 'py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-600 dark:text-emerald-400'
-        : 'py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400';
+        : 'py-2.5 text-sm font-semibold border-b-2 border-transparent text-[#7a6b5d] dark:text-slate-400';
       if (tab === 'viajes') renderTrips();
       if (tab === 'inventario') renderInventory();
     }
@@ -701,7 +701,7 @@
     function renderTrips() {
       const container = document.getElementById('tripsList');
       if (!state.trips.length) {
-        container.innerHTML = `<div class="p-6 text-center rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-sm text-slate-500 dark:text-slate-400">Todavía no creaste ningún viaje. Tocá <b>+ Nuevo viaje</b> para empezar.</div>`;
+        container.innerHTML = `<div class="p-6 text-center rounded-xl border border-dashed border-[#d8cbb6] dark:border-slate-700 text-sm text-[#7a6b5d] dark:text-slate-400">Todavía no creaste ningún viaje. Tocá <b>+ Nuevo viaje</b> para empezar.</div>`;
         return;
       }
       container.innerHTML = state.trips.map(t => {
@@ -714,23 +714,23 @@
               : formatDateShort(t.date))
           : 'Sin fecha';
         return `
-          <div onclick="openTrip('${t.id}')" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs cursor-pointer hover:border-emerald-400 transition overflow-hidden">
-            ${t.photo ? `<div class="h-32 w-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><img src="${t.photo}" alt="${escapeAttr(t.name)}" class="w-full h-full object-cover" /></div>` : ''}
+          <div onclick="openTrip('${t.id}')" class="rounded-xl bg-[#fdfaf4] dark:bg-slate-900 border border-[#e4d9c7] dark:border-slate-800 shadow-xs cursor-pointer hover:border-emerald-400 transition overflow-hidden">
+            ${t.photo ? `<div class="h-32 w-full bg-[#ebe2d3] dark:bg-slate-800 overflow-hidden"><img src="${t.photo}" alt="${escapeAttr(t.name)}" class="w-full h-full object-cover" /></div>` : ''}
             <div class="p-3.5 space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <h3 class="font-bold text-sm truncate">${escapeHtml(t.name)}</h3>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">${dateLabel} · ${t.days}d / ${t.nights}n · ${t.mode} · ${t.climate}</p>
+                  <p class="text-xs text-[#7a6b5d] dark:text-slate-400">${dateLabel} · ${t.days}d / ${t.nights}n · ${t.mode} · ${t.climate}</p>
                 </div>
                 <button onclick="deleteTrip('${t.id}', event)" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40" title="Eliminar viaje">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                 </button>
               </div>
               <div class="flex items-center gap-2">
-                <div class="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div class="flex-1 h-2 rounded-full bg-[#ebe2d3] dark:bg-slate-800 overflow-hidden">
                   <div class="h-full bg-emerald-600 rounded-full transition-all" style="width:${pct}%"></div>
                 </div>
-                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 shrink-0">${done}/${total}</span>
+                <span class="text-xs font-semibold text-[#5c4f42] dark:text-slate-300 shrink-0">${done}/${total}</span>
               </div>
             </div>
           </div>`;
@@ -768,7 +768,7 @@
         document.getElementById('sub' + cap).classList.toggle('hidden', tab !== t);
         document.getElementById('tt' + cap).className = tab === t
           ? 'py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-600 dark:text-emerald-400'
-          : 'py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400';
+          : 'py-2.5 text-sm font-semibold border-b-2 border-transparent text-[#7a6b5d] dark:text-slate-400';
       });
       if (tab === 'checklist') renderTripChecklist();
       if (tab === 'comidas') renderTripMeals();
@@ -812,13 +812,13 @@
         : 'Sin fecha';
 
       document.getElementById('tripSummaryCard').innerHTML = `
-        ${trip.photo ? `<div class="h-32 w-full bg-slate-100 dark:bg-slate-800"><img src="${trip.photo}" alt="${escapeAttr(trip.name)}" class="w-full h-full object-cover" /></div>` : ''}
+        ${trip.photo ? `<div class="h-32 w-full bg-[#ebe2d3] dark:bg-slate-800"><img src="${trip.photo}" alt="${escapeAttr(trip.name)}" class="w-full h-full object-cover" /></div>` : ''}
         <div class="p-3.5 space-y-2">
-          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+          <div class="flex items-center justify-between text-xs text-[#7a6b5d] dark:text-slate-400">
             <span>${dateLabel} · ${trip.mode} · ${trip.climate}</span>
             <span class="font-bold text-emerald-600 dark:text-emerald-400">${done}/${total} (${pct}%)</span>
           </div>
-          <div class="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div class="h-2 rounded-full bg-[#ebe2d3] dark:bg-slate-800 overflow-hidden">
             <div class="h-full bg-emerald-600 transition-all" style="width:${pct}%"></div>
           </div>
         </div>`;
@@ -834,7 +834,7 @@
 
       const container = document.getElementById('tripChecklistContainer');
       if (!filtered.length) {
-        container.innerHTML = `<p class="text-center text-sm text-slate-500 dark:text-slate-400 py-6">No hay ítems para este filtro.</p>`;
+        container.innerHTML = `<p class="text-center text-sm text-[#7a6b5d] dark:text-slate-400 py-6">No hay ítems para este filtro.</p>`;
         return;
       }
 
@@ -845,9 +845,9 @@
       });
 
       container.innerHTML = Object.keys(groups).sort().map(cat => `
-        <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
-          <div class="px-3.5 py-2 bg-slate-50 dark:bg-slate-800/70 text-xs font-bold text-slate-600 dark:text-slate-300 border-b border-slate-100 dark:border-slate-800">${escapeHtml(cat)}</div>
-          <div class="divide-y divide-slate-100 dark:divide-slate-800">
+        <div class="rounded-xl bg-[#fdfaf4] dark:bg-slate-900 border border-[#e4d9c7] dark:border-slate-800 overflow-hidden">
+          <div class="px-3.5 py-2 bg-[#f3ece0] dark:bg-slate-800/70 text-xs font-bold text-[#5c4f42] dark:text-slate-300 border-b border-[#e8dfd0] dark:border-slate-800">${escapeHtml(cat)}</div>
+          <div class="divide-y divide-[#e8dfd0] dark:divide-slate-800">
             ${groups[cat].map(item => `
               <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <label class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer">
@@ -874,12 +874,12 @@
       const needCen = inc.cena ? 0 : Math.max(0, trip.nights);
 
       document.getElementById('mealStatsCard').innerHTML = `
-        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Comidas a resolver (${trip.days} días / ${trip.nights} noches)</p>
+        <p class="text-xs font-semibold text-[#7a6b5d] dark:text-slate-400 mb-2">Comidas a resolver (${trip.days} días / ${trip.nights} noches)</p>
         <div class="grid grid-cols-4 gap-2 text-center">
-          <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800"><div class="text-lg font-bold text-emerald-600 dark:text-emerald-400">${needDes}</div><div class="text-[10px] text-slate-500">Desayunos</div></div>
-          <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800"><div class="text-lg font-bold text-emerald-600 dark:text-emerald-400">${needAlm}</div><div class="text-[10px] text-slate-500">Almuerzos</div></div>
-          <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800"><div class="text-lg font-bold text-emerald-600 dark:text-emerald-400">${needMed}</div><div class="text-[10px] text-slate-500">Mediatardes</div></div>
-          <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800"><div class="text-lg font-bold text-emerald-600 dark:text-emerald-400">${needCen}</div><div class="text-[10px] text-slate-500">Cenas</div></div>
+          <div class="p-2 rounded-lg bg-[#f3ece0] dark:bg-slate-800"><div class="text-lg font-bold text-emerald-600 dark:text-emerald-400">${needDes}</div><div class="text-[10px] text-slate-500">Desayunos</div></div>
+          <div class="p-2 rounded-lg bg-[#f3ece0] dark:bg-slate-800"><div class="text-lg font-bold text-emerald-600 dark:text-emerald-400">${needAlm}</div><div class="text-[10px] text-slate-500">Almuerzos</div></div>
+          <div class="p-2 rounded-lg bg-[#f3ece0] dark:bg-slate-800"><div class="text-lg font-bold text-emerald-600 dark:text-emerald-400">${needMed}</div><div class="text-[10px] text-slate-500">Mediatardes</div></div>
+          <div class="p-2 rounded-lg bg-[#f3ece0] dark:bg-slate-800"><div class="text-lg font-bold text-emerald-600 dark:text-emerald-400">${needCen}</div><div class="text-[10px] text-slate-500">Cenas</div></div>
         </div>`;
 
       if (!trip.mealPlan) trip.mealPlan = {};
@@ -894,16 +894,16 @@
       for (let d = 1; d <= trip.days; d++) {
         if (!trip.mealPlan[d]) trip.mealPlan[d] = { desayuno: '', almuerzo: '', mediatarde: '', cena: '' };
         html += `
-          <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="p-3.5 rounded-xl bg-[#fdfaf4] dark:bg-slate-900 border border-[#e4d9c7] dark:border-slate-800 space-y-2">
             <h4 class="text-xs font-bold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">Día ${d}</h4>
             <div class="space-y-2">
               ${slots.map(s => `
                 <div class="flex items-center gap-2">
-                  <span class="w-20 text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0">${s.label}</span>
+                  <span class="w-20 text-xs font-medium text-[#7a6b5d] dark:text-slate-400 shrink-0">${s.label}</span>
                   ${s.inc
                     ? `<span class="text-xs italic text-emerald-600 dark:text-emerald-400">Incluida en el alojamiento</span>`
                     : `<div class="flex-1 flex items-center gap-1.5 min-w-0">
-                         <input id="meal_${d}_${s.key}" type="text" value="${escapeAttr(trip.mealPlan[d][s.key] || '')}" onkeydown="if(event.key==='Enter'){saveMealFromBtn(${d}, '${s.key}');}" placeholder="¿Qué comemos?" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                         <input id="meal_${d}_${s.key}" type="text" value="${escapeAttr(trip.mealPlan[d][s.key] || '')}" onkeydown="if(event.key==='Enter'){saveMealFromBtn(${d}, '${s.key}');}" placeholder="¿Qué comemos?" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                          <button type="button" onclick="saveMealFromBtn(${d}, '${s.key}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-semibold shrink-0 transition">Guardar</button>
                        </div>`
                   }
@@ -977,15 +977,15 @@
         <div class="grid grid-cols-3 gap-2 text-xs">
           <div>
             <label class="block text-slate-500 mb-1">Km estimados</label>
-            <input type="number" value="${r.estKm || ''}" onchange="updateRouteField('estKm', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+            <input type="number" value="${r.estKm || ''}" onchange="updateRouteField('estKm', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800" />
           </div>
           <div>
             <label class="block text-slate-500 mb-1">Odómetro inicio</label>
-            <input type="number" value="${r.odoStart}" onchange="updateRouteField('odoStart', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+            <input type="number" value="${r.odoStart}" onchange="updateRouteField('odoStart', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800" />
           </div>
           <div>
             <label class="block text-slate-500 mb-1">Odómetro fin</label>
-            <input type="number" value="${r.odoEnd}" onchange="updateRouteField('odoEnd', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+            <input type="number" value="${r.odoEnd}" onchange="updateRouteField('odoEnd', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800" />
           </div>
         </div>
         ${realKm !== null ? `<p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Total real recorrido: ${realKm} km</p>` : ''}`;
@@ -996,7 +996,7 @@
         return;
       }
       list.innerHTML = r.stops.map(s => `
-        <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div class="p-3 rounded-xl bg-[#fdfaf4] dark:bg-slate-900 border border-[#e4d9c7] dark:border-slate-800 flex items-center justify-between gap-2">
           <div>
             <p class="text-sm font-medium">${escapeHtml(s.type)} ${s.note ? '· ' + escapeHtml(s.note) : ''}</p>
             <p class="text-[11px] text-slate-400">${s.time}${s.cost ? ' · $' + s.cost : ''}</p>
@@ -1063,10 +1063,10 @@
       }
 
       list.innerHTML = filtered.map(item => `
-        <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div class="p-3 rounded-xl bg-[#fdfaf4] dark:bg-slate-900 border border-[#e4d9c7] dark:border-slate-800 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <p class="text-sm font-medium truncate">${escapeHtml(item.name)}</p>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(item.category)} · ${escapeHtml(item.owner)} · ${item.climate}</p>
+            <p class="text-[11px] text-[#7a6b5d] dark:text-slate-400 truncate">${escapeHtml(item.category)} · ${escapeHtml(item.owner)} · ${item.climate}</p>
             <p class="text-[10px] text-emerald-600 dark:text-emerald-400">${(item.modes || ALL_MODES).join(', ')} · ${item.have ? 'Lo tengo' : 'Me falta comprar'}</p>
           </div>
           <div class="flex items-center gap-0.5 shrink-0">
