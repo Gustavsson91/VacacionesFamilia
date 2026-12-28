@@ -1,8 +1,10 @@
-const CACHE_NAME = 'camplist-v1';
+const CACHE_NAME = 'camplist-v2';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './portada.jpg',
+  './icon.jpg'
 ];
 
 self.addEventListener('install', (e) => {

@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CampList Familiar</title>
+  <title>G&S Camping & Vacaciones</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#059669" />
-  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2935/2935307.png" />
+  <link rel="icon" type="image/jpeg" href="icon.jpg" />
+  <link rel="apple-touch-icon" href="icon.jpg" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -41,6 +42,24 @@
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
+  <!-- PORTADA / SPLASH SCREEN MOBILE-FIRST -->
+  <div id="splashScreen"
+       onclick="enterApp()"
+       class="fixed inset-0 z-[100] bg-slate-950 flex flex-col items-center justify-end cursor-pointer transition-opacity duration-500 overflow-hidden select-none">
+
+    <img src="portada.jpg"
+         alt="G & S Camping & Vacaciones"
+         class="absolute inset-0 w-full h-full object-cover object-center sm:object-contain" />
+
+    <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent pointer-events-none"></div>
+
+    <div class="relative z-10 pb-8 text-center animate-pulse">
+      <span class="px-5 py-2.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-sm font-semibold tracking-wide shadow-lg">
+        Tocá para ingresar
+      </span>
+    </div>
+  </div>
+
   <!-- HEADER -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
@@ -48,9 +67,9 @@
         <button id="btnBack" onclick="closeTrip()" class="hidden p-1.5 -ml-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Volver">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </button>
-        <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0">C</div>
+        <img src="icon.jpg" alt="G&S" class="w-8 h-8 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-slate-700" />
         <div class="min-w-0">
-          <h1 id="headerTitle" class="font-bold text-base leading-tight truncate">CampList Familiar</h1>
+          <h1 id="headerTitle" class="font-bold text-base leading-tight truncate">G&S Camping & Vacaciones</h1>
           <p id="syncStatus" class="text-[10px] text-slate-500 dark:text-slate-400 leading-none">Local</p>
         </div>
       </div>
@@ -420,6 +439,15 @@
       return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     }
 
+    function enterApp() {
+      const splash = document.getElementById('splashScreen');
+      if (!splash) return;
+      splash.classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        splash.classList.add('hidden');
+      }, 500);
+    }
+
     function toggleDarkMode() {
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem('camplist_theme', isDark ? 'dark' : 'light');
@@ -613,7 +641,7 @@
 
     function closeTrip() {
       currentTripId = null;
-      document.getElementById('headerTitle').textContent = 'CampList Familiar';
+      document.getElementById('headerTitle').textContent = 'G&S Camping & Vacaciones';
       document.getElementById('btnBack').classList.add('hidden');
       document.getElementById('mainNav').classList.remove('hidden');
       document.getElementById('tripNav').classList.add('hidden');
@@ -883,7 +911,6 @@
       itemModalContext = ctx;
       document.getElementById('imName').value = '';
       document.getElementById('imHave').value = 'true';
-      // Modos marcados por defecto
       document.getElementById('imModeCamping').checked = true;
       document.getElementById('imModeDepto').checked = true;
       document.getElementById('imModeHotel').checked = true;

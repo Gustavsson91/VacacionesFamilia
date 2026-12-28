@@ -1,6 +1,6 @@
 {
-  "name": "CampList Familiar",
-  "short_name": "CampList",
+  "name": "G&S Camping & Vacaciones",
+  "short_name": "G&S Viajes",
   "description": "Planificador y checklist de viajes y camping en familia",
   "start_url": "./index.html",
   "display": "standalone",
@@ -9,14 +9,14 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/2935/2935307.png",
+      "src": "./icon.jpg",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/jpeg"
     },
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/2935/2935307.png",
+      "src": "./icon.jpg",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/jpeg"
     }
   ]
 }
