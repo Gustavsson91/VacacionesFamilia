@@ -29,7 +29,6 @@
     };
   </script>
   <script>
-    // Aplicar modo oscuro antes de renderizar para evitar parpadeo
     if (localStorage.getItem('camplist_theme') === 'dark') {
       document.documentElement.classList.add('dark');
     }
@@ -42,14 +41,20 @@
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
-  <!-- PORTADA / SPLASH SCREEN MOBILE-FIRST -->
+  <!-- PORTADA / SPLASH SCREEN (CELULAR + ESCRITORIO) -->
   <div id="splashScreen"
        onclick="enterApp()"
        class="fixed inset-0 z-[100] bg-slate-950 flex flex-col items-center justify-end cursor-pointer transition-opacity duration-500 overflow-hidden select-none">
 
+    <!-- Celular (vertical) -->
     <img src="portada.jpg"
          alt="G & S Camping & Vacaciones"
-         class="absolute inset-0 w-full h-full object-cover object-center sm:object-contain" />
+         class="absolute inset-0 w-full h-full object-cover object-center md:hidden" />
+
+    <!-- Escritorio / PC (horizontal) -->
+    <img src="portada-pc.jpg"
+         alt="G & S Camping & Vacaciones"
+         class="hidden md:block absolute inset-0 w-full h-full object-cover object-center" />
 
     <div class="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent pointer-events-none"></div>
 
@@ -82,13 +87,13 @@
       </div>
     </div>
 
-    <!-- MAIN NAV (solo visible en home) -->
+    <!-- MAIN NAV -->
     <nav id="mainNav" class="max-w-2xl mx-auto px-4 flex gap-4 border-t border-slate-100 dark:border-slate-800/80">
       <button onclick="switchMainTab('viajes')" id="tabViajes" class="py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-600 dark:text-emerald-400">Mis Viajes</button>
       <button onclick="switchMainTab('inventario')" id="tabInventario" class="py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">Inventario Maestro</button>
     </nav>
 
-    <!-- TRIP NAV (solo visible dentro de un viaje) -->
+    <!-- TRIP NAV -->
     <nav id="tripNav" class="hidden max-w-2xl mx-auto px-4 flex gap-4 border-t border-slate-100 dark:border-slate-800/80">
       <button onclick="switchTripTab('checklist')" id="ttChecklist" class="py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-600 dark:text-emerald-400">Checklist</button>
       <button onclick="switchTripTab('comidas')" id="ttComidas" class="py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 dark:text-slate-400">Comidas</button>
@@ -179,7 +184,7 @@
   <!-- BOTÓN FLOTANTE + -->
   <button id="fabAdd" onclick="handleFab()" class="fixed bottom-5 right-5 z-20 w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-lg flex items-center justify-center text-3xl leading-none transition" title="Agregar rápido">+</button>
 
-  <!-- MODAL: NUEVO / EDITAR VIAJE -->
+  <!-- MODAL: NUEVO VIAJE -->
   <div id="tripModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -349,7 +354,7 @@
     </div>
   </div>
 
-  <!-- MODAL: CONFIRMACIÓN PROPIO (SIN window.confirm) -->
+  <!-- MODAL: CONFIRMACIÓN PROPIO -->
   <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-xs rounded-2xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 shadow-xl">
       <h3 id="confirmTitle" class="font-bold text-base">Confirmar</h3>

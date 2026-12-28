@@ -1,9 +1,10 @@
-const CACHE_NAME = 'camplist-v2';
+const CACHE_NAME = 'camplist-v3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './portada.jpg',
+  './portada-pc.jpg',
   './icon.jpg'
 ];
 
