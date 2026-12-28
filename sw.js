@@ -1,4 +1,4 @@
-const CACHE_NAME = 'camplist-v3';
+const CACHE_NAME = 'camplist-v4';
 const ASSETS = [
   './',
   './index.html',
