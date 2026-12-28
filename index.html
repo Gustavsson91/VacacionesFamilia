@@ -902,7 +902,10 @@
                   <span class="w-20 text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0">${s.label}</span>
                   ${s.inc
                     ? `<span class="text-xs italic text-emerald-600 dark:text-emerald-400">Incluida en el alojamiento</span>`
-                    : `<input type="text" value="${escapeAttr(trip.mealPlan[d][s.key] || '')}" onchange="updateMeal(${d}, '${s.key}', this.value)" placeholder="¿Qué comemos?" class="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />`
+                    : `<div class="flex-1 flex items-center gap-1.5 min-w-0">
+                         <input id="meal_${d}_${s.key}" type="text" value="${escapeAttr(trip.mealPlan[d][s.key] || '')}" onkeydown="if(event.key==='Enter'){saveMealFromBtn(${d}, '${s.key}');}" placeholder="¿Qué comemos?" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                         <button type="button" onclick="saveMealFromBtn(${d}, '${s.key}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-semibold shrink-0 transition">Guardar</button>
+                       </div>`
                   }
                 </div>`).join('')}
             </div>
@@ -911,11 +914,56 @@
       document.getElementById('mealPlannerContainer').innerHTML = html;
     }
 
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0');
+        setTimeout(() => el.classList.add('hidden'), 300);
+      }, 2400);
+    }
+
+    function saveMealFromBtn(day, key) {
+      const input = document.getElementById(`meal_${day}_${key}`);
+      if (!input) return;
+      updateMeal(day, key, input.value.trim());
+    }
+
     function updateMeal(day, key, val) {
       const trip = getCurrentTrip();
+      if (!trip) return;
       if (!trip.mealPlan[day]) trip.mealPlan[day] = {};
       trip.mealPlan[day][key] = val;
+
+      let addedToChecklist = false;
+      const cleanVal = val.trim();
+      if (cleanVal) {
+        const exists = trip.checklist.some(
+          item => item.name.trim().toLowerCase() === cleanVal.toLowerCase()
+        );
+        if (!exists) {
+          trip.checklist.unshift({
+            id: uid('ci'),
+            masterId: null,
+            name: cleanVal,
+            category: 'Comida y Bebidas',
+            owner: 'General / Familia',
+            checked: false
+          });
+          addedToChecklist = true;
+        }
+      }
+
       persistState();
+      if (addedToChecklist) {
+        showToast(`Guardado y agregado al checklist: ${cleanVal}`);
+      } else {
+        showToast(cleanVal ? 'Comida guardada' : 'Comida borrada');
+      }
     }
 
     // ---------- RUTA ----------
@@ -1226,5 +1274,8 @@
       navigator.serviceWorker.register('./sw.js').catch(console.error);
     }
   </script>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[70] px-4 py-2 rounded-full bg-slate-900 dark:bg-emerald-700 text-white text-xs font-medium shadow-lg transition-opacity duration-300 pointer-events-none"></div>
 </body>
 </html>
