@@ -864,6 +864,43 @@
     }
 
     // ---------- COMIDAS ----------
+    const DEFAULT_FOOD_SUGGESTIONS = [
+      'Milanesas', 'Papas fritas', 'Tomate', 'Gaseosa', 'Asado', 'Ensalada',
+      'Fideos con tuco', 'Arroz', 'Pollo al disco', 'Hamburguesas', 'Pan',
+      'Fiambre y queso', 'Sanguches', 'Pizza', 'Empanadas', 'Tarta',
+      'Salchichas / Panchos', 'Puré', 'Fruta', 'Galletitas', 'Facturas',
+      'Tostadas', 'Mermelada', 'Mate / Yerba', 'Café', 'Leche', 'Agua', 'Jugo'
+    ];
+
+    function getFoodSuggestions(trip) {
+      const set = new Map();
+      // Default suggestions
+      DEFAULT_FOOD_SUGGESTIONS.forEach(x => set.set(x.toLowerCase(), x));
+      // Master items in Comida y Bebidas
+      (state.masterItems || []).forEach(i => {
+        if (i.category === 'Comida y Bebidas' && i.name) {
+          set.set(i.name.trim().toLowerCase(), i.name.trim());
+        }
+      });
+      // Current trip checklist items in Comida y Bebidas
+      if (trip && trip.checklist) {
+        trip.checklist.forEach(i => {
+          if (i.category === 'Comida y Bebidas' && i.name) {
+            set.set(i.name.trim().toLowerCase(), i.name.trim());
+          }
+        });
+      }
+      return Array.from(set.values()).sort((a, b) => a.localeCompare(b, 'es'));
+    }
+
+    function parseMealValueToArray(val) {
+      if (Array.isArray(val)) return val.map(x => String(x).trim()).filter(Boolean);
+      if (typeof val === 'string' && val.trim()) {
+        return val.split(',').map(x => x.trim()).filter(Boolean);
+      }
+      return [];
+    }
+
     function renderTripMeals() {
       const trip = getCurrentTrip();
       if (!trip) return;
@@ -883,6 +920,9 @@
         </div>`;
 
       if (!trip.mealPlan) trip.mealPlan = {};
+      const suggestions = getFoodSuggestions(trip);
+      const datalistHtml = `<datalist id="foodSuggestionsList">${suggestions.map(s => `<option value="${escapeAttr(s)}"></option>`).join('')}</datalist>`;
+
       const slots = [
         { key: 'desayuno', label: 'Desayuno', inc: inc.desayuno },
         { key: 'almuerzo', label: 'Almuerzo', inc: inc.almuerzo },
@@ -890,27 +930,68 @@
         { key: 'cena', label: 'Cena', inc: inc.cena }
       ];
 
-      let html = '';
+      let html = datalistHtml;
       for (let d = 1; d <= trip.days; d++) {
-        if (!trip.mealPlan[d]) trip.mealPlan[d] = { desayuno: '', almuerzo: '', mediatarde: '', cena: '' };
+        if (!trip.mealPlan[d]) trip.mealPlan[d] = { desayuno: [], almuerzo: [], mediatarde: [], cena: [] };
         html += `
-          <div class="p-3.5 rounded-xl bg-[#fdfaf4] dark:bg-slate-900 border border-[#e4d9c7] dark:border-slate-800 space-y-2">
+          <div class="p-3.5 rounded-xl bg-[#fdfaf4] dark:bg-slate-900 border border-[#e4d9c7] dark:border-slate-800 space-y-3">
             <h4 class="text-xs font-bold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">Día ${d}</h4>
-            <div class="space-y-2">
-              ${slots.map(s => `
-                <div class="flex items-center gap-2">
-                  <span class="w-20 text-xs font-medium text-[#7a6b5d] dark:text-slate-400 shrink-0">${s.label}</span>
-                  ${s.inc
-                    ? `<span class="text-xs italic text-emerald-600 dark:text-emerald-400">Incluida en el alojamiento</span>`
-                    : `<div class="flex-1 flex items-center gap-1.5 min-w-0">
-                         <input id="meal_${d}_${s.key}" type="text" value="${escapeAttr(trip.mealPlan[d][s.key] || '')}" onkeydown="if(event.key==='Enter'){saveMealFromBtn(${d}, '${s.key}');}" placeholder="¿Qué comemos?" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-                         <button type="button" onclick="saveMealFromBtn(${d}, '${s.key}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-semibold shrink-0 transition">Guardar</button>
-                       </div>`
-                  }
-                </div>`).join('')}
+            <div class="space-y-3">
+              ${slots.map(s => {
+                const items = parseMealValueToArray(trip.mealPlan[d][s.key]);
+                if (s.inc) {
+                  return `
+                    <div class="flex items-center gap-2">
+                      <span class="w-20 text-xs font-medium text-[#7a6b5d] dark:text-slate-400 shrink-0">${s.label}</span>
+                      <span class="text-xs italic text-emerald-600 dark:text-emerald-400">Incluida en el alojamiento</span>
+                    </div>`;
+                }
+                const chipsHtml = items.length
+                  ? items.map((it, idx) => `
+                      <div class="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-lg bg-[#f3ece0] dark:bg-slate-800 border border-[#dfd3bf] dark:border-slate-700 text-xs font-medium max-w-full">
+                        <span class="truncate">${escapeHtml(it)}</span>
+                        <button type="button" onclick="removeMealItem(${d}, '${s.key}', ${idx})" class="p-0.5 rounded text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 shrink-0 transition" title="Borrar">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        </button>
+                      </div>
+                    `).join('')
+                  : '';
+
+                return `
+                  <div class="space-y-1.5 pb-2 border-b border-[#e8dfd0] dark:border-slate-800/80 last:border-b-0 last:pb-0">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-semibold text-[#5c4f42] dark:text-slate-300">${s.label}</span>
+                      ${items.length ? `<button type="button" onclick="clearMealSlot(${d}, '${s.key}')" class="text-[10px] text-rose-500 hover:underline flex items-center gap-0.5" title="Vaciar comida"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg> Vaciar</button>` : ''}
+                    </div>
+                    ${chipsHtml ? `<div class="flex flex-wrap gap-1.5 items-center">${chipsHtml}</div>` : ''}
+                    <div class="flex items-center gap-1.5">
+                      <input
+                        id="meal_input_${d}_${s.key}"
+                        type="text"
+                        list="foodSuggestionsList"
+                        onkeydown="if(event.key==='Enter'){event.preventDefault();addMealItem(${d}, '${s.key}');}"
+                        placeholder="Elegir o escribir (ej: Milanesas)..."
+                        class="meal-pending-input flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        data-day="${d}"
+                        data-slot="${s.key}"
+                      />
+                      <button type="button" onclick="addMealItem(${d}, '${s.key}')" class="px-2.5 py-1.5 rounded-lg bg-[#ebe2d3] dark:bg-slate-700 hover:bg-[#e0d4c0] dark:hover:bg-slate-600 text-[#2c2520] dark:text-white text-xs font-bold shrink-0 transition" title="Agregar ítem a esta comida">+</button>
+                    </div>
+                  </div>`;
+              }).join('')}
             </div>
           </div>`;
       }
+
+      // Botón general de guardar al final
+      html += `
+        <div class="pt-1 pb-2">
+          <button type="button" onclick="saveAllMeals()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-bold shadow-md flex items-center justify-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            Guardar comidas y sincronizar checklist
+          </button>
+        </div>`;
+
       document.getElementById('mealPlannerContainer').innerHTML = html;
     }
 
@@ -927,51 +1008,157 @@
       }, 2400);
     }
 
-    function saveMealFromBtn(day, key) {
-      const input = document.getElementById(`meal_${day}_${key}`);
-      if (!input) return;
-      updateMeal(day, key, input.value.trim());
-    }
-
-    function updateMeal(day, key, val) {
+    function addMealItem(day, key) {
       const trip = getCurrentTrip();
       if (!trip) return;
+      const input = document.getElementById(`meal_input_${day}_${key}`);
+      if (!input) return;
+      const rawVal = input.value.trim();
+      if (!rawVal) return;
+
       if (!trip.mealPlan[day]) trip.mealPlan[day] = {};
-      trip.mealPlan[day][key] = val;
+      const currentArr = parseMealValueToArray(trip.mealPlan[day][key]);
+
+      const parts = rawVal.split(',').map(p => p.trim()).filter(Boolean);
+      parts.forEach(p => {
+        if (!currentArr.some(existing => existing.toLowerCase() === p.toLowerCase())) {
+          currentArr.push(p);
+        }
+      });
+
+      trip.mealPlan[day][key] = currentArr;
+      input.value = '';
+      renderTripMeals();
+      // Keep focus on the same input so user can quickly add more items
+      const nextInput = document.getElementById(`meal_input_${day}_${key}`);
+      if (nextInput) nextInput.focus();
+    }
+
+    function isMealUsedAnywhere(trip, itemName) {
+      const target = itemName.trim().toLowerCase();
+      if (!trip || !trip.mealPlan) return false;
+      for (const day of Object.keys(trip.mealPlan)) {
+        const dayObj = trip.mealPlan[day] || {};
+        for (const slot of ['desayuno', 'almuerzo', 'mediatarde', 'cena']) {
+          const arr = parseMealValueToArray(dayObj[slot]);
+          if (arr.some(x => x.trim().toLowerCase() === target)) return true;
+        }
+      }
+      return false;
+    }
+
+    function removeMealItem(day, key, idx) {
+      const trip = getCurrentTrip();
+      if (!trip || !trip.mealPlan[day]) return;
+      const currentArr = parseMealValueToArray(trip.mealPlan[day][key]);
+      const removedName = currentArr[idx];
+      if (removedName === undefined) return;
+      currentArr.splice(idx, 1);
+      trip.mealPlan[day][key] = currentArr;
+
+      // Si ya no se usa en ninguna otra comida, quitarlo del checklist (si fue agregado por comidas, masterId === null o en Comida y Bebidas)
+      if (!isMealUsedAnywhere(trip, removedName)) {
+        const beforeLen = trip.checklist.length;
+        trip.checklist = trip.checklist.filter(
+          ci => !(ci.name.trim().toLowerCase() === removedName.trim().toLowerCase() && ci.category === 'Comida y Bebidas')
+        );
+        if (trip.checklist.length < beforeLen) {
+          showToast(`Borrado de comidas y del checklist: ${removedName}`);
+        } else {
+          showToast(`Borrado: ${removedName}`);
+        }
+      } else {
+        showToast(`Borrado: ${removedName}`);
+      }
+
+      persistState();
+      renderTripMeals();
+    }
+
+    function clearMealSlot(day, key) {
+      const trip = getCurrentTrip();
+      if (!trip || !trip.mealPlan[day]) return;
+      const currentArr = parseMealValueToArray(trip.mealPlan[day][key]);
+      trip.mealPlan[day][key] = [];
+
+      let removedCount = 0;
+      currentArr.forEach(removedName => {
+        if (!isMealUsedAnywhere(trip, removedName)) {
+          const beforeLen = trip.checklist.length;
+          trip.checklist = trip.checklist.filter(
+            ci => !(ci.name.trim().toLowerCase() === removedName.trim().toLowerCase() && ci.category === 'Comida y Bebidas')
+          );
+          if (trip.checklist.length < beforeLen) removedCount++;
+        }
+      });
+
+      persistState();
+      renderTripMeals();
+      showToast(removedCount > 0 ? 'Comida vaciada y quitada del checklist' : 'Comida vaciada');
+    }
+
+    function saveAllMeals() {
+      const trip = getCurrentTrip();
+      if (!trip) return;
+      if (!trip.mealPlan) trip.mealPlan = {};
+
+      // Primero absorbemos cualquier texto que haya quedado escrito sin apretar "+"
+      const inputs = document.querySelectorAll('.meal-pending-input');
+      inputs.forEach(input => {
+        const val = input.value.trim();
+        if (!val) return;
+        const d = Number(input.dataset.day);
+        const k = input.dataset.slot;
+        if (!trip.mealPlan[d]) trip.mealPlan[d] = {};
+        const arr = parseMealValueToArray(trip.mealPlan[d][k]);
+        val.split(',').map(p => p.trim()).filter(Boolean).forEach(p => {
+          if (!arr.some(existing => existing.toLowerCase() === p.toLowerCase())) {
+            arr.push(p);
+          }
+        });
+        trip.mealPlan[d][k] = arr;
+        input.value = '';
+      });
+
+      // Sincronizamos todas las comidas al checklist
+      const allMeals = [];
+      for (let d = 1; d <= trip.days; d++) {
+        const dayObj = trip.mealPlan[d] || {};
+        ['desayuno', 'almuerzo', 'mediatarde', 'cena'].forEach(slot => {
+          parseMealValueToArray(dayObj[slot]).forEach(itemText => {
+            if (!allMeals.some(m => m.toLowerCase() === itemText.toLowerCase())) {
+              allMeals.push(itemText);
+            }
+          });
+        });
+      }
 
       const addedItems = [];
-      const cleanVal = val.trim();
-      if (cleanVal) {
-        const parts = cleanVal
-          .split(',')
-          .map(p => p.trim())
-          .filter(Boolean);
-
-        // Recorremos en orden inverso para que al usar unshift queden en el mismo orden en que se escribieron
-        for (let i = parts.length - 1; i >= 0; i--) {
-          const itemText = parts[i];
-          const exists = trip.checklist.some(
-            item => item.name.trim().toLowerCase() === itemText.toLowerCase()
-          );
-          if (!exists) {
-            trip.checklist.unshift({
-              id: uid('ci'),
-              masterId: null,
-              name: itemText,
-              category: 'Comida y Bebidas',
-              owner: 'General / Familia',
-              checked: false
-            });
-            addedItems.unshift(itemText);
-          }
+      for (let i = allMeals.length - 1; i >= 0; i--) {
+        const itemText = allMeals[i];
+        const exists = trip.checklist.some(
+          item => item.name.trim().toLowerCase() === itemText.toLowerCase()
+        );
+        if (!exists) {
+          trip.checklist.unshift({
+            id: uid('ci'),
+            masterId: null,
+            name: itemText,
+            category: 'Comida y Bebidas',
+            owner: 'General / Familia',
+            checked: false
+          });
+          addedItems.unshift(itemText);
         }
       }
 
       persistState();
+      renderTripMeals();
+
       if (addedItems.length > 0) {
-        showToast(`Agregado al checklist: ${addedItems.join(', ')}`);
+        showToast(`¡Guardado! Sumado al checklist: ${addedItems.join(', ')}`);
       } else {
-        showToast(cleanVal ? 'Comida guardada' : 'Comida borrada');
+        showToast('Comidas guardadas y sincronizadas');
       }
     }
 
