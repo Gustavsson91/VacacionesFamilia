@@ -159,6 +159,7 @@
             <option value="pending">Faltan</option>
             <option value="done">Listos</option>
           </select>
+          <button type="button" onclick="resetTripChecklistToMaster()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-[#ebe2d3] dark:bg-slate-800 hover:bg-[#e0d4c0] dark:hover:bg-slate-700 text-[#4a3f35] dark:text-slate-200 border border-[#dfd3bf] dark:border-slate-700 shrink-0 transition" title="Restablecer checklist al Inventario Maestro">↻ Restablecer</button>
         </div>
 
         <div id="tripChecklistContainer" class="space-y-3"></div>
@@ -835,6 +836,65 @@
         persistState();
         renderTripChecklist();
       });
+    }
+
+    function resetTripChecklistToMaster() {
+      const trip = getCurrentTrip();
+      if (!trip) return;
+      askConfirm(
+        'Restablecer checklist',
+        `Se va a reiniciar el checklist de "${trip.name}" usando el Inventario Maestro actual (filtrado por ${trip.mode} y ${trip.climate}). Las comidas ya planificadas se van a mantener y volver a agregar al checklist. ¿Continuar?`,
+        () => {
+          const newChecklist = state.masterItems
+            .filter(item => {
+              const itemModes = item.modes && item.modes.length ? item.modes : ALL_MODES;
+              const modeOk = itemModes.includes(trip.mode);
+              const climateOk = trip.climate === 'Mixto' || item.climate === 'Todo el año' || item.climate === trip.climate;
+              return modeOk && climateOk;
+            })
+            .map(item => ({
+              id: uid('ci'),
+              masterId: item.id,
+              name: item.name,
+              category: item.category,
+              owner: item.owner,
+              checked: false
+            }));
+
+          // Re-agregar todas las comidas planificadas en trip.mealPlan (sin duplicados)
+          const mealPlan = trip.mealPlan || {};
+          let mealsAdded = 0;
+          for (let d = 1; d <= trip.days; d++) {
+            const dayObj = mealPlan[d] || {};
+            ['desayuno', 'almuerzo', 'mediatarde', 'cena'].forEach(slot => {
+              parseMealValueToArray(dayObj[slot]).forEach(itemText => {
+                const exists = newChecklist.some(
+                  ci => ci.name.trim().toLowerCase() === itemText.toLowerCase()
+                );
+                if (!exists) {
+                  newChecklist.push({
+                    id: uid('ci'),
+                    masterId: null,
+                    name: itemText,
+                    category: 'Comida y Bebidas',
+                    owner: 'General / Familia',
+                    checked: false
+                  });
+                  mealsAdded++;
+                }
+              });
+            });
+          }
+
+          trip.checklist = newChecklist;
+          persistState();
+          renderTripChecklist();
+          showToast(mealsAdded > 0
+            ? `Checklist restablecido (+${mealsAdded} comida(s) del plan)`
+            : 'Checklist restablecido al Inventario Maestro'
+          );
+        }
+      );
     }
 
     function renderTripChecklist() {
