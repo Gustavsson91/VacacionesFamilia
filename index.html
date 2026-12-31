@@ -114,8 +114,11 @@
     <!-- VISTA: INVENTARIO MAESTRO -->
     <section id="viewInventario" class="hidden space-y-3">
       <div class="flex flex-wrap gap-2 items-center justify-between">
-        <input id="invSearch" oninput="renderInventory()" type="search" placeholder="Buscar ítem..." class="flex-1 min-w-[160px] px-3 py-2 text-sm rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#fdfaf4] dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        <button onclick="openItemModal('master')" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">+ Agregar</button>
+        <input id="invSearch" oninput="renderInventory()" type="search" placeholder="Buscar ítem..." class="flex-1 min-w-[140px] px-3 py-2 text-sm rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#fdfaf4] dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openCategoriesModal()" class="px-2.5 py-2 rounded-lg bg-[#ebe2d3] dark:bg-slate-800 hover:bg-[#e0d4c0] dark:hover:bg-slate-700 text-[#4a3f35] dark:text-slate-200 text-xs font-semibold border border-[#dfd3bf] dark:border-slate-700 transition">Categorías</button>
+          <button onclick="openItemModal('master')" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">+ Agregar</button>
+        </div>
       </div>
 
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -377,6 +380,27 @@
     </div>
   </div>
 
+  <!-- MODAL: GESTIONAR CATEGORÍAS -->
+  <div id="categoriesModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#fdfaf4] dark:bg-slate-900 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-[#e4d9c7] dark:border-slate-800 p-4 space-y-3 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-base">Gestionar Categorías</h3>
+        <button onclick="closeModal('categoriesModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl leading-none">&times;</button>
+      </div>
+
+      <div class="flex gap-2 shrink-0">
+        <input id="newCatName" type="text" onkeydown="if(event.key==='Enter'){addCategory();}" placeholder="Nueva categoría..." class="flex-1 min-w-0 px-3 py-2 text-sm rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <button onclick="addCategory()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shrink-0">+ Sumar</button>
+      </div>
+
+      <div id="categoriesList" class="space-y-2 overflow-y-auto flex-1 pr-0.5"></div>
+
+      <div class="pt-1 shrink-0">
+        <button onclick="closeModal('categoriesModal')" class="w-full py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 text-sm font-medium">Listo</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: CONFIRMACIÓN PROPIO -->
   <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-[#fdfaf4] dark:bg-slate-900 w-full max-w-xs rounded-2xl border border-[#e4d9c7] dark:border-slate-800 p-4 space-y-3 shadow-xl">
@@ -393,7 +417,7 @@
     const STORAGE_KEY = 'camplist_familiar_v3';
     const ALL_MODES = ['Camping', 'Cabaña / Depto', 'Hotel'];
 
-    const CATEGORIES = [
+    const DEFAULT_CATEGORIES = [
       'Refugio y Descanso',
       'Comida y Bebidas',
       'Cocina y Conservación',
@@ -404,6 +428,13 @@
       'Calor / Frío y Clima',
       'Energía y Tecnología'
     ];
+
+    function getCategories() {
+      if (!state.categories || !Array.isArray(state.categories) || !state.categories.length) {
+        state.categories = [...DEFAULT_CATEGORIES];
+      }
+      return state.categories;
+    }
 
     const DEFAULT_ITEMS = [
       { id: 'i1', name: 'Carpa + varillas + estacas', category: 'Refugio y Descanso', owner: 'General / Familia', climate: 'Todo el año', modes: ['Camping'], have: true },
@@ -450,7 +481,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) return JSON.parse(raw);
       } catch (e) {}
-      return { masterItems: DEFAULT_ITEMS, trips: [], updatedAt: 0 };
+      return { masterItems: DEFAULT_ITEMS, categories: [...DEFAULT_CATEGORIES], trips: [], updatedAt: 0 };
     }
 
     function persistState() {
@@ -459,6 +490,7 @@
       if (window.CampListCloud && !suppressRemote) {
         window.CampListCloud.save({
           masterItems: state.masterItems,
+          categories: getCategories(),
           trips: state.trips,
           updatedAt: state.updatedAt
         }).catch(err => console.warn('Cloud save error:', err));
@@ -502,11 +534,17 @@
     });
 
     function initSelects() {
+      const cats = [...getCategories()].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
       const invCat = document.getElementById('invCatFilter');
+      const prevInv = invCat.value || 'all';
       invCat.innerHTML = `<option value="all">Categoría: Todas</option>` +
-        CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+        cats.map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('');
+      if (prevInv === 'all' || cats.includes(prevInv)) invCat.value = prevInv;
+
       const imCat = document.getElementById('imCat');
-      imCat.innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      const prevIm = imCat.value;
+      imCat.innerHTML = cats.map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('');
+      if (prevIm && cats.includes(prevIm)) imCat.value = prevIm;
     }
 
     function switchMainTab(tab) {
@@ -844,11 +882,11 @@
         groups[i.category].push(i);
       });
 
-      container.innerHTML = Object.keys(groups).sort().map(cat => `
+      container.innerHTML = Object.keys(groups).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' })).map(cat => `
         <div class="rounded-xl bg-[#fdfaf4] dark:bg-slate-900 border border-[#e4d9c7] dark:border-slate-800 overflow-hidden">
           <div class="px-3.5 py-2 bg-[#f3ece0] dark:bg-slate-800/70 text-xs font-bold text-[#5c4f42] dark:text-slate-300 border-b border-[#e8dfd0] dark:border-slate-800">${escapeHtml(cat)}</div>
           <div class="divide-y divide-[#e8dfd0] dark:divide-slate-800">
-            ${groups[cat].map(item => `
+            ${[...groups[cat]].sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' })).map(item => `
               <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <label class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer">
                   <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleTripItem('${item.id}')" class="w-4 h-4 accent-emerald-600 shrink-0" />
@@ -1250,7 +1288,7 @@
         if (clim !== 'all' && i.climate !== clim) return false;
         if (own !== 'all' && i.owner !== own) return false;
         return true;
-      });
+      }).sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
 
       const list = document.getElementById('inventoryList');
       if (!filtered.length) {
@@ -1378,6 +1416,139 @@
       });
     }
 
+    // ---------- GESTIÓN DE CATEGORÍAS ----------
+    function openCategoriesModal() {
+      document.getElementById('newCatName').value = '';
+      renderCategoriesModal();
+      openModal('categoriesModal');
+    }
+
+    function renderCategoriesModal() {
+      const cats = getCategories();
+      const list = document.getElementById('categoriesList');
+      const sortedCats = cats.map((cat, idx) => ({ cat, idx })).sort((a, b) => a.cat.localeCompare(b.cat, 'es', { sensitivity: 'base' }));
+      list.innerHTML = sortedCats.map(({ cat, idx }) => `
+        <div class="flex items-center gap-1.5 p-2 rounded-lg bg-[#f3ece0] dark:bg-slate-800 border border-[#dfd3bf] dark:border-slate-700">
+          <input
+            id="cat_edit_${idx}"
+            type="text"
+            value="${escapeAttr(cat)}"
+            onkeydown="if(event.key==='Enter'){renameCategory(${idx});}"
+            class="flex-1 min-w-0 px-2 py-1 text-xs font-medium rounded bg-[#fdfaf4] dark:bg-slate-900 border border-[#dfd3bf] dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+          <button
+            type="button"
+            onclick="renameCategory(${idx})"
+            class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0 transition"
+            title="Guardar nuevo nombre"
+          >Guardar</button>
+          <button
+            type="button"
+            onclick="deleteCategory(${idx})"
+            class="p-1 rounded text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 shrink-0 transition"
+            title="Eliminar categoría"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function addCategory() {
+      const input = document.getElementById('newCatName');
+      const name = input.value.trim();
+      if (!name) return;
+      const cats = getCategories();
+      if (cats.some(c => c.toLowerCase() === name.toLowerCase())) {
+        showToast('Esa categoría ya existe');
+        return;
+      }
+      cats.push(name);
+      input.value = '';
+      initSelects();
+      persistState();
+      renderCategoriesModal();
+      renderInventory();
+      showToast(`Categoría agregada: ${name}`);
+    }
+
+    function renameCategory(idx) {
+      const cats = getCategories();
+      const oldName = cats[idx];
+      const input = document.getElementById(`cat_edit_${idx}`);
+      if (!oldName || !input) return;
+      const newName = input.value.trim();
+      if (!newName) {
+        input.value = oldName;
+        return;
+      }
+      if (newName === oldName) {
+        showToast('Sin cambios en el nombre');
+        return;
+      }
+      if (cats.some((c, i) => i !== idx && c.toLowerCase() === newName.toLowerCase())) {
+        showToast('Ya existe otra categoría con ese nombre');
+        input.value = oldName;
+        return;
+      }
+
+      cats[idx] = newName;
+
+      // Actualizar automáticamente todos los ítems del Inventario Maestro
+      state.masterItems.forEach(item => {
+        if (item.category === oldName) item.category = newName;
+      });
+
+      // Actualizar también los checklists de todos los viajes existentes
+      state.trips.forEach(trip => {
+        if (trip.checklist) {
+          trip.checklist.forEach(ci => {
+            if (ci.category === oldName) ci.category = newName;
+          });
+        }
+      });
+
+      initSelects();
+      persistState();
+      renderCategoriesModal();
+      renderInventory();
+      if (currentTripId && currentTripTab === 'checklist') renderTripChecklist();
+      showToast(`Renombrada a: ${newName}`);
+    }
+
+    function deleteCategory(idx) {
+      const cats = getCategories();
+      if (cats.length <= 1) {
+        showToast('Debe quedar al menos una categoría');
+        return;
+      }
+      const catName = cats[idx];
+      const usedCount = state.masterItems.filter(i => i.category === catName).length;
+      const msg = usedCount > 0
+        ? `"${catName}" tiene ${usedCount} ítem(s) en el inventario. Si la eliminás, se moverán a la primera categoría disponible. ¿Continuar?`
+        : `¿Seguro que querés eliminar la categoría "${catName}"?`;
+
+      askConfirm('Eliminar categoría', msg, () => {
+        cats.splice(idx, 1);
+        const fallback = cats[0];
+        state.masterItems.forEach(item => {
+          if (item.category === catName) item.category = fallback;
+        });
+        state.trips.forEach(trip => {
+          if (trip.checklist) {
+            trip.checklist.forEach(ci => {
+              if (ci.category === catName) ci.category = fallback;
+            });
+          }
+        });
+        initSelects();
+        persistState();
+        renderCategoriesModal();
+        renderInventory();
+        showToast(`Categoría eliminada: ${catName}`);
+      });
+    }
+
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
@@ -1391,12 +1562,14 @@
       suppressRemote = true;
       state = {
         masterItems: data.masterItems || state.masterItems,
+        categories: (data.categories && data.categories.length) ? data.categories : getCategories(),
         trips: data.trips || state.trips,
         updatedAt: data.updatedAt
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       suppressRemote = false;
 
+      initSelects();
       if (currentTripId) {
         if (currentTripTab === 'checklist') renderTripChecklist();
         if (currentTripTab === 'comidas') renderTripMeals();
