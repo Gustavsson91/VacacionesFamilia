@@ -1375,6 +1375,7 @@
     }
 
     function openItemModal(ctx) {
+      initSelects();
       itemModalContext = ctx;
       editingMasterItemId = null;
       document.getElementById('imName').value = '';
@@ -1389,6 +1390,7 @@
     }
 
     function openEditMasterItem(id) {
+      initSelects();
       const it = state.masterItems.find(x => x.id === id);
       if (!it) return;
       itemModalContext = 'master';
@@ -1618,13 +1620,21 @@
 
     window.applyCloudData = function (data) {
       if (!data) return;
-      if ((data.updatedAt || 0) <= (state.updatedAt || 0)) return;
+
+      const remoteCats = Array.isArray(data.categories) ? data.categories : [];
+      const localCats = getCategories();
+      const hasNewRemoteCats = remoteCats.some(c => !localCats.includes(c));
+
+      if ((data.updatedAt || 0) <= (state.updatedAt || 0) && !hasNewRemoteCats) return;
+
+      const mergedCats = [...new Set([...localCats, ...remoteCats])];
+
       suppressRemote = true;
       state = {
         masterItems: data.masterItems || state.masterItems,
-        categories: (data.categories && data.categories.length) ? data.categories : getCategories(),
+        categories: mergedCats.length ? mergedCats : localCats,
         trips: data.trips || state.trips,
-        updatedAt: data.updatedAt
+        updatedAt: Math.max(data.updatedAt || 0, state.updatedAt || 0)
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       suppressRemote = false;
