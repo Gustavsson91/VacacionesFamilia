@@ -96,6 +96,7 @@
       <button onclick="switchTripTab('checklist')" id="ttChecklist" class="py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-600 dark:text-emerald-400">Checklist</button>
       <button onclick="switchTripTab('comidas')" id="ttComidas" class="py-2.5 text-sm font-semibold border-b-2 border-transparent text-[#7a6b5d] dark:text-slate-400">Comidas</button>
       <button onclick="switchTripTab('ruta')" id="ttRuta" class="py-2.5 text-sm font-semibold border-b-2 border-transparent text-[#7a6b5d] dark:text-slate-400">Ruta</button>
+      <button onclick="switchTripTab('registro')" id="ttRegistro" class="py-2.5 text-sm font-semibold border-b-2 border-transparent text-[#7a6b5d] dark:text-slate-400">Registro</button>
       <button onclick="switchTripTab('fotos')" id="ttFotos" class="py-2.5 text-sm font-semibold border-b-2 border-transparent text-[#7a6b5d] dark:text-slate-400">Fotos</button>
     </nav>
   </header>
@@ -180,6 +181,18 @@
           <button onclick="openStopModal()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium">+ Parada</button>
         </div>
         <div id="routeStopsList" class="space-y-2"></div>
+      </div>
+
+      <!-- SUB-TAB: REGISTRO (ACTIVIDADES, EXCURSIONES, INCIDENCIAS) -->
+      <div id="subRegistro" class="hidden space-y-3">
+        <div class="p-3.5 rounded-xl bg-[#fdfaf4] dark:bg-slate-900 border border-[#e4d9c7] dark:border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold">Bitácora del viaje</h3>
+            <p class="text-xs text-[#7a6b5d] dark:text-slate-400">Actividades, excursiones o incidencias por día</p>
+          </div>
+          <button type="button" onclick="saveAllJournalEntries()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0 transition">Guardar</button>
+        </div>
+        <div id="journalContainer" class="space-y-3"></div>
       </div>
 
       <!-- SUB-TAB: FOTOS DEL VIAJE (HASTA 10) -->
@@ -899,7 +912,7 @@
 
     function switchTripTab(tab) {
       currentTripTab = tab;
-      ['checklist', 'comidas', 'ruta', 'fotos'].forEach(t => {
+      ['checklist', 'comidas', 'ruta', 'registro', 'fotos'].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         document.getElementById('sub' + cap).classList.toggle('hidden', tab !== t);
         document.getElementById('tt' + cap).className = tab === t
@@ -909,6 +922,7 @@
       if (tab === 'checklist') renderTripChecklist();
       if (tab === 'comidas') renderTripMeals();
       if (tab === 'ruta') renderTripRoute();
+      if (tab === 'registro') renderTripJournal();
       if (tab === 'fotos') renderTripAlbum();
     }
 
@@ -921,6 +935,22 @@
       const trip = getCurrentTrip();
       const it = trip.checklist.find(i => i.id === itemId);
       if (it) it.checked = !it.checked;
+      persistState();
+      renderTripChecklist();
+    }
+
+    function toggleAllInCategory(cat) {
+      const trip = getCurrentTrip();
+      if (!trip) return;
+      const ownerF = document.getElementById('tripOwnerFilter').value;
+      const catItems = trip.checklist.filter(i => {
+        if (i.category !== cat) return false;
+        if (ownerF !== 'all' && i.owner !== ownerF) return false;
+        return true;
+      });
+      if (!catItems.length) return;
+      const allChecked = catItems.every(i => i.checked);
+      catItems.forEach(i => { i.checked = !allChecked; });
       persistState();
       renderTripChecklist();
     }
@@ -1008,7 +1038,7 @@
         : 'Sin fecha';
 
       document.getElementById('tripSummaryCard').innerHTML = `
-        ${trip.photo ? `<div class="h-32 w-full bg-[#ebe2d3] dark:bg-slate-800"><img src="${trip.photo}" alt="${escapeAttr(trip.name)}" class="w-full h-full object-cover" /></div>` : ''}
+        ${trip.photo ? `<div ${selectedChecklistCategory ? 'onclick="selectedChecklistCategory = null; renderTripChecklist();" role="button" title="Volver a categorías"' : ''} class="h-32 w-full bg-[#ebe2d3] dark:bg-slate-800 ${selectedChecklistCategory ? 'cursor-pointer group relative' : ''}"><img src="${trip.photo}" alt="${escapeAttr(trip.name)}" class="w-full h-full object-cover ${selectedChecklistCategory ? 'group-hover:opacity-90 transition' : ''}" />${selectedChecklistCategory ? '<span class="absolute top-2 left-2 px-2 py-1 rounded-md bg-black/55 text-white text-[11px] font-semibold backdrop-blur-xs">← Volver a categorías</span>' : ''}</div>` : ''}
         <div class="p-3.5 space-y-2">
           <div class="flex items-center justify-between gap-2 text-xs text-[#7a6b5d] dark:text-slate-400">
             <span class="truncate">${dateLabel} · ${trip.mode} · ${trip.climate}</span>
@@ -1055,9 +1085,14 @@
 
         container.innerHTML = `
           <div class="space-y-3">
-            <button type="button" onclick="selectedChecklistCategory = null; renderTripChecklist();" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#ebe2d3] dark:bg-slate-800 hover:bg-[#e0d4c0] dark:hover:bg-slate-700 text-[#4a3f35] dark:text-slate-200 text-xs font-semibold transition">
-              ← Volver a categorías
-            </button>
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" onclick="selectedChecklistCategory = null; renderTripChecklist();" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#ebe2d3] dark:bg-slate-800 hover:bg-[#e0d4c0] dark:hover:bg-slate-700 text-[#4a3f35] dark:text-slate-200 text-xs font-semibold transition">
+                ← Volver a categorías
+              </button>
+              <button type="button" onclick="toggleAllInCategory('${escapeAttr(cat)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg ${catDone === catTotal && catTotal > 0 ? 'bg-[#ebe2d3] dark:bg-slate-800 text-[#4a3f35] dark:text-slate-200 hover:bg-[#e0d4c0] dark:hover:bg-slate-700' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} text-xs font-semibold transition">
+                ${catDone === catTotal && catTotal > 0 ? 'Desmarcar todas' : '✓ Marcar todas'}
+              </button>
+            </div>
             <div class="rounded-xl bg-[#fdfaf4] dark:bg-slate-900 border border-[#e4d9c7] dark:border-slate-800 overflow-hidden">
               <div class="px-3.5 py-3 bg-[#f3ece0] dark:bg-slate-800/70 border-b border-[#e8dfd0] dark:border-slate-800 space-y-2">
                 <div class="flex items-center justify-between gap-2">
@@ -1101,21 +1136,21 @@
         const icon = getCategoryIcon(cat);
         const isComplete = catDone === catTotal && catTotal > 0;
         return `
-          <button type="button" onclick="openChecklistCategory('${escapeAttr(cat)}')" class="w-full text-left p-3.5 rounded-xl bg-[#fdfaf4] dark:bg-slate-900 border ${isComplete ? 'border-emerald-500/70 dark:border-emerald-500/60' : 'border-[#e4d9c7] dark:border-slate-800'} hover:border-emerald-400 dark:hover:border-emerald-500 shadow-xs transition space-y-2.5">
+          <button type="button" onclick="openChecklistCategory('${escapeAttr(cat)}')" class="w-full text-left p-3.5 rounded-xl border ${isComplete ? 'bg-emerald-600 dark:bg-emerald-600/90 border-emerald-500 dark:border-emerald-400 text-white shadow-md shadow-emerald-900/20 hover:bg-emerald-700' : 'bg-[#fdfaf4] dark:bg-slate-900 border-[#e4d9c7] dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-500'} shadow-xs transition space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-9 h-9 rounded-lg bg-[#f3ece0] dark:bg-slate-800 flex items-center justify-center text-xl shrink-0">${icon}</span>
-                <span class="text-sm font-bold text-[#2c2520] dark:text-slate-100 leading-tight truncate">${escapeHtml(cat)}</span>
+                <span class="w-9 h-9 rounded-lg ${isComplete ? 'bg-white/20' : 'bg-[#f3ece0] dark:bg-slate-800'} flex items-center justify-center text-xl shrink-0">${icon}</span>
+                <span class="text-sm font-bold ${isComplete ? 'text-white' : 'text-[#2c2520] dark:text-slate-100'} leading-tight truncate">${escapeHtml(cat)}</span>
               </div>
-              <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              <svg class="w-4 h-4 ${isComplete ? 'text-white/90' : 'text-slate-400'} shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </div>
             <div class="space-y-1">
-              <div class="h-2 rounded-full bg-[#ebe2d3] dark:bg-slate-800 overflow-hidden">
-                <div class="h-full bg-emerald-600 rounded-full transition-all" style="width:${catPct}%"></div>
+              <div class="h-2 rounded-full ${isComplete ? 'bg-white/30' : 'bg-[#ebe2d3] dark:bg-slate-800'} overflow-hidden">
+                <div class="h-full ${isComplete ? 'bg-white' : 'bg-emerald-600'} rounded-full transition-all" style="width:${catPct}%"></div>
               </div>
-              <div class="flex items-center justify-between text-[11px] text-[#7a6b5d] dark:text-slate-400">
-                <span>${isComplete ? '¡Completa!' : `${catTotal - catDone} pendiente${(catTotal - catDone) === 1 ? '' : 's'}`}</span>
-                <span class="font-bold text-emerald-600 dark:text-emerald-400">${catDone}/${catTotal} (${catPct}%)</span>
+              <div class="flex items-center justify-between text-[11px] ${isComplete ? 'text-emerald-50' : 'text-[#7a6b5d] dark:text-slate-400'}">
+                <span class="${isComplete ? 'font-bold text-white' : ''}">${isComplete ? '✓ ¡Completa!' : `${catTotal - catDone} pendiente${(catTotal - catDone) === 1 ? '' : 's'}`}</span>
+                <span class="font-bold ${isComplete ? 'text-white' : 'text-emerald-600 dark:text-emerald-400'}">${catDone}/${catTotal} (${catPct}%)</span>
               </div>
             </div>
           </button>`;
@@ -1516,6 +1551,75 @@
       renderTripRoute();
     }
 
+    // ---------- REGISTRO / BITÁCORA POR DÍA ----------
+    function renderTripJournal() {
+      const trip = getCurrentTrip();
+      if (!trip) return;
+      if (!trip.journal) trip.journal = {};
+
+      const container = document.getElementById('journalContainer');
+      let html = '';
+
+      for (let d = 1; d <= trip.days; d++) {
+        if (!trip.journal[d] || typeof trip.journal[d] === 'string') {
+          const oldText = typeof trip.journal[d] === 'string' ? trip.journal[d] : '';
+          trip.journal[d] = { actividades: oldText, excursiones: '', incidencias: '' };
+        }
+        const j = trip.journal[d];
+        let dayDateLabel = '';
+        if (trip.date) {
+          const [y, m, dd] = trip.date.split('-').map(Number);
+          const dt = new Date(y, m - 1, dd);
+          dt.setDate(dt.getDate() + (d - 1));
+          dayDateLabel = ` · ${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        html += `
+          <div class="p-3.5 rounded-xl bg-[#fdfaf4] dark:bg-slate-900 border border-[#e4d9c7] dark:border-slate-800 space-y-2.5">
+            <h4 class="text-xs font-bold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">Día ${d}${dayDateLabel}</h4>
+            <div class="space-y-2 text-xs">
+              <div>
+                <label class="block font-semibold text-[#5c4f42] dark:text-slate-300 mb-1">🎯 Actividades</label>
+                <textarea id="jr_${d}_actividades" rows="2" onchange="updateJournalField(${d}, 'actividades', this.value)" placeholder="Ej: Caminata por la costa, pileta, juegos de mesa..." class="journal-input w-full px-2.5 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y" data-day="${d}" data-field="actividades">${escapeHtml(j.actividades || '')}</textarea>
+              </div>
+              <div>
+                <label class="block font-semibold text-[#5c4f42] dark:text-slate-300 mb-1">🥾 Excursiones</label>
+                <textarea id="jr_${d}_excursiones" rows="2" onchange="updateJournalField(${d}, 'excursiones', this.value)" placeholder="Ej: Salida a las termas, mirador, paseo en bote..." class="journal-input w-full px-2.5 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y" data-day="${d}" data-field="excursiones">${escapeHtml(j.excursiones || '')}</textarea>
+              </div>
+              <div>
+                <label class="block font-semibold text-[#5c4f42] dark:text-slate-300 mb-1">⚠️ Incidencias / Notas</label>
+                <textarea id="jr_${d}_incidencias" rows="2" onchange="updateJournalField(${d}, 'incidencias', this.value)" placeholder="Ej: Llovió a la tarde, pinchamos rueda, se rompió una varilla..." class="journal-input w-full px-2.5 py-2 rounded-lg border border-[#dfd3bf] dark:border-slate-700 bg-[#f3ece0] dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y" data-day="${d}" data-field="incidencias">${escapeHtml(j.incidencias || '')}</textarea>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function updateJournalField(day, field, val) {
+      const trip = getCurrentTrip();
+      if (!trip) return;
+      if (!trip.journal) trip.journal = {};
+      if (!trip.journal[day]) trip.journal[day] = { actividades: '', excursiones: '', incidencias: '' };
+      trip.journal[day][field] = val;
+      persistState();
+    }
+
+    function saveAllJournalEntries() {
+      const trip = getCurrentTrip();
+      if (!trip) return;
+      if (!trip.journal) trip.journal = {};
+      document.querySelectorAll('.journal-input').forEach(el => {
+        const d = Number(el.dataset.day);
+        const f = el.dataset.field;
+        if (!trip.journal[d]) trip.journal[d] = { actividades: '', excursiones: '', incidencias: '' };
+        trip.journal[d][f] = el.value;
+      });
+      persistState();
+      showToast('Registro guardado y sincronizado');
+    }
+
     // ---------- FOTOS / ÁLBUM DEL VIAJE (HASTA 10) ----------
     const MAX_ALBUM_PHOTOS = 10;
 
@@ -1912,6 +2016,8 @@
         if (currentTripTab === 'checklist') renderTripChecklist();
         if (currentTripTab === 'comidas') renderTripMeals();
         if (currentTripTab === 'ruta') renderTripRoute();
+        if (currentTripTab === 'registro') renderTripJournal();
+        if (currentTripTab === 'fotos') renderTripAlbum();
       } else {
         if (currentMainTab === 'viajes') renderTrips();
         if (currentMainTab === 'inventario') renderInventory();
